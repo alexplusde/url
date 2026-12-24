@@ -359,6 +359,14 @@ class UrlManager
                     continue;
                 }
 
+                // Profile mit fester Sprache (je Sprache ein Profil im selben Namespace) nur für ihre Sprache
+                // befragen: Für eine andere Sprache gibt es dort nie einen Eintrag, der Neuaufbau darunter
+                // erzeugte dann bei jedem Aufruf die schon vorhandenen Urls erneut und schrieb je Url eine
+                // Warnung „ist bereits vergeben“ ins system.log. Gleiche Regel wie Profile::getByArticleId().
+                if (null !== $profile->getArticleClangId() && (int) $clangId !== (int) $profile->getArticleClangId()) {
+                    continue;
+                }
+
                 $urlRecord = self::getForRewriteUrl($profile, (int) $urlParamValue, $clangId);
                 if (!$urlRecord) {
                     // Urls erstellen
