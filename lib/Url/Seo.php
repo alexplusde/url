@@ -132,7 +132,10 @@ class Seo
             }
 
             // $clang kann null sein, wenn "alle Sprachen" im Profil ausgewählt wurde
-            $clang = \rex_clang::get($profile->getArticleClangId());
+            // rex_clang::get(null) nutzt null als Array-Schlüssel: ab PHP 8.5 eine Deprecation, mit
+            // debug.throw_always_exception eine Ausnahme (Sitemap HTTP 500), im Debug-Modus HTML vor dem XML
+            $articleClangId = $profile->getArticleClangId();
+            $clang = null === $articleClangId ? null : \rex_clang::get($articleClangId);
             if (null !== $clang) {
                 if (!$clang->isOnline()) {
                     continue;
